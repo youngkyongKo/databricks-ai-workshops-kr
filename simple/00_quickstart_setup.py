@@ -1,26 +1,26 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # FreshMart Workshop Setup
+# MAGIC # FreshMart 워크샵 설정
 # MAGIC
-# MAGIC This notebook creates everything you need for the workshop:
+# MAGIC 이 노트북은 워크샵에 필요한 모든 것을 생성합니다:
 # MAGIC
-# MAGIC | Step | What it creates |
+# MAGIC | 단계 | 생성되는 리소스 |
 # MAGIC |------|----------------|
-# MAGIC | 1 | Catalog and schema in Unity Catalog |
-# MAGIC | 2 | 6 retail data tables (customers, products, stores, transactions, etc.) |
-# MAGIC | 3 | Policy documents table (chunked for search) |
-# MAGIC | 4 | Vector Search endpoint and index |
-# MAGIC | 5 | Genie Space for natural language data queries |
-# MAGIC | 6 | MLflow experiment for agent evaluation |
+# MAGIC | 1 | Unity Catalog에 카탈로그와 스키마 |
+# MAGIC | 2 | 6개 소매 데이터 테이블 (customers, products, stores, transactions 등) |
+# MAGIC | 3 | 정책 문서 테이블 (검색을 위한 청크 분할) |
+# MAGIC | 4 | Vector Search endpoint 및 index |
+# MAGIC | 5 | 자연어 데이터 쿼리를 위한 Genie Space |
+# MAGIC | 6 | Agent 평가를 위한 MLflow experiment |
 # MAGIC
-# MAGIC **Instructions:** Fill in your catalog and schema names in the widgets at the top of the notebook, then click **Run All**.
+# MAGIC **안내:** 노트북 상단 위젯에 카탈로그와 스키마 이름을 입력한 후 **Run All**을 클릭하세요.
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Configuration
+# MAGIC ## 구성
 # MAGIC
-# MAGIC Set your catalog and schema names using the widgets above. These will be used for all resources created in this notebook.
+# MAGIC 위의 위젯을 사용하여 카탈로그와 스키마 이름을 설정하세요. 이 노트북에서 생성되는 모든 리소스에 사용됩니다.
 
 # COMMAND ----------
 
@@ -44,7 +44,7 @@ print(f"Using schema: {FULL_SCHEMA}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Step 1: Create Catalog and Schema
+# MAGIC ## Step 1: 카탈로그 및 스키마 생성
 
 # COMMAND ----------
 
@@ -55,15 +55,15 @@ print(f"Catalog '{CATALOG}' and schema '{FULL_SCHEMA}' are ready.")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Step 2: Create Retail Data Tables
+# MAGIC ## Step 2: 소매 데이터 테이블 생성
 # MAGIC
-# MAGIC This generates synthetic data for a fictional grocery chain called **FreshMart**:
-# MAGIC - **customers** — 200 shoppers with membership tiers and preferences
-# MAGIC - **products** — ~500 grocery items across 10 categories
-# MAGIC - **stores** — 10 FreshMart locations
-# MAGIC - **transactions** — 2,000 purchase records
-# MAGIC - **transaction_items** — ~8,000 line items
-# MAGIC - **payment_history** — 400 payment method records
+# MAGIC 가상의 식료품 체인 **FreshMart**를 위한 합성 데이터를 생성합니다:
+# MAGIC - **customers** — 멤버십 등급과 선호도가 포함된 200명의 고객
+# MAGIC - **products** — 10개 카테고리에 걸친 ~500개 식료품
+# MAGIC - **stores** — 10개 FreshMart 매장 위치
+# MAGIC - **transactions** — 2,000건의 구매 기록
+# MAGIC - **transaction_items** — ~8,000건의 상세 항목
+# MAGIC - **payment_history** — 400건의 결제 수단 기록
 
 # COMMAND ----------
 
@@ -223,7 +223,7 @@ print("Domain data loaded. Generating tables...")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Customers (200 rows)
+# MAGIC ### Customers (200행)
 
 # COMMAND ----------
 
@@ -259,7 +259,7 @@ print(f"Created {FULL_SCHEMA}.customers — {customers_df.count()} rows")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Products (~500 rows)
+# MAGIC ### Products (~500행)
 
 # COMMAND ----------
 
@@ -308,7 +308,7 @@ print(f"Created {FULL_SCHEMA}.products — {products_df.count()} rows")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Stores (10 rows)
+# MAGIC ### Stores (10행)
 
 # COMMAND ----------
 
@@ -333,7 +333,7 @@ print(f"Created {FULL_SCHEMA}.stores — {stores_df.count()} rows")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Transactions (2,000 rows) and Transaction Items (~8,000 rows)
+# MAGIC ### Transactions (2,000행) 및 Transaction Items (~8,000행)
 
 # COMMAND ----------
 
@@ -391,7 +391,7 @@ print(f"Created {FULL_SCHEMA}.transaction_items — {transaction_items_df.count(
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Payment History (400 rows)
+# MAGIC ### Payment History (400행)
 
 # COMMAND ----------
 
@@ -416,7 +416,7 @@ print(f"Created {FULL_SCHEMA}.payment_history — {payment_history_df.count()} r
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ### Verify All Tables
+# MAGIC ### 전체 테이블 확인
 
 # COMMAND ----------
 
@@ -429,10 +429,10 @@ for table in tables:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Step 3: Create Policy Documents Table
+# MAGIC ## Step 3: 정책 문서 테이블 생성
 # MAGIC
-# MAGIC This reads the 7 FreshMart policy documents from the `data/policy_docs/` directory, splits them into
-# MAGIC overlapping text chunks, and writes them to a table that Vector Search will index.
+# MAGIC `data/policy_docs/` 디렉터리에서 7개의 FreshMart 정책 문서를 읽어,
+# MAGIC 오버래핑 텍스트 청크로 분할한 후 Vector Search가 인덱싱할 테이블에 저장합니다.
 
 # COMMAND ----------
 
@@ -527,14 +527,14 @@ print(f"\nCreated {FULL_SCHEMA}.policy_docs_chunked — {chunks_df.count()} chun
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Step 4: Create Vector Search Endpoint and Index
+# MAGIC ## Step 4: Vector Search Endpoint 및 Index 생성
 # MAGIC
-# MAGIC Vector Search lets you find relevant policy documents using natural language instead of exact keyword matches.
-# MAGIC This creates:
-# MAGIC 1. A **Vector Search endpoint** (the compute that powers similarity search)
-# MAGIC 2. A **Delta Sync index** on the policy docs table (automatically generates embeddings)
+# MAGIC Vector Search를 사용하면 정확한 키워드 매칭 대신 자연어로 관련 정책 문서를 찾을 수 있습니다.
+# MAGIC 다음을 생성합니다:
+# MAGIC 1. **Vector Search endpoint** (유사도 검색을 구동하는 컴퓨트)
+# MAGIC 2. 정책 문서 테이블의 **Delta Sync index** (자동으로 임베딩 생성)
 # MAGIC
-# MAGIC The endpoint takes 5-10 minutes to become ready. The cell will wait automatically.
+# MAGIC Endpoint가 준비되는 데 5~10분이 소요됩니다. 셀이 자동으로 대기합니다.
 
 # COMMAND ----------
 
@@ -604,11 +604,11 @@ index = client.create_delta_sync_index(
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Step 5: Create Genie Space
+# MAGIC ## Step 5: Genie Space 생성
 # MAGIC
-# MAGIC Genie lets you ask questions about your data in plain English. It converts your questions into SQL automatically.
+# MAGIC Genie를 사용하면 자연어로 데이터에 대해 질문할 수 있습니다. 질문을 자동으로 SQL로 변환합니다.
 # MAGIC
-# MAGIC This creates a Genie Space connected to all 6 FreshMart data tables.
+# MAGIC 6개 FreshMart 데이터 테이블에 연결된 Genie Space를 생성합니다.
 
 # COMMAND ----------
 
@@ -665,9 +665,9 @@ else:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Step 6: Create MLflow Experiment
+# MAGIC ## Step 6: MLflow Experiment 생성
 # MAGIC
-# MAGIC MLflow tracks your agent's performance. This creates an experiment where traces and evaluation metrics will be logged.
+# MAGIC MLflow는 Agent의 성능을 추적합니다. 트레이스와 평가 메트릭이 기록될 experiment를 생성합니다.
 
 # COMMAND ----------
 
@@ -693,9 +693,9 @@ except Exception:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Setup Complete
+# MAGIC ## 설정 완료
 # MAGIC
-# MAGIC All resources have been created. Here's a summary of everything that's ready for you:
+# MAGIC 모든 리소스가 생성되었습니다. 준비된 항목의 요약입니다:
 
 # COMMAND ----------
 

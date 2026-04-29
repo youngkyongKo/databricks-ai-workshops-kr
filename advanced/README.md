@@ -1,154 +1,154 @@
-# Databricks AI Agent Workshop: Retail Grocery Assistant with Long-Term Memory
+# Databricks AI Agent 워크샵: 장기 메모리를 갖춘 소매 식료품 어시스턴트
 
-Build an AI-powered conversational agent on Databricks that combines real-time data querying, document retrieval, and persistent user memory — deployed as a full-stack Databricks App.
+실시간 데이터 쿼리, 문서 검색, 영구 사용자 메모리를 결합한 AI 기반 대화형 Agent를 Databricks에서 구축하고, 풀스택 Databricks App으로 배포합니다.
 
 ---
 
-## Architecture Overview
+## 아키텍처 개요
 
 ![Databricks Advanced Workshop Architecture](docs/architecture.png)
 
-The workshop is split into two days:
+워크샵은 이틀에 걸쳐 진행됩니다:
 
-- **Day 1 — Agent Building**: Build and test the LangGraph agent with MCP tools (Genie, Vector Search, UC Functions), Lakebase memory, and MLflow experiment tracking, all running on Databricks Apps Compute.
-- **Day 2 — Governance & Evaluation**: Evaluate the agent using MLflow Traces, LLM Judges, Custom Judges, and Human-in-the-loop feedback via the Review App.
+- **Day 1 — Agent 구축**: LangGraph Agent에 MCP 도구(Genie, Vector Search, UC Functions), Lakebase 메모리, MLflow experiment 트래킹을 구성하고 테스트합니다. 모두 Databricks Apps Compute에서 실행됩니다.
+- **Day 2 — 거버넌스 & 평가**: MLflow Traces, LLM Judges, Custom Judges, Review App을 통한 Human-in-the-Loop 피드백으로 Agent를 평가합니다.
 
 ---
 
-## What You'll Build
+## 구축할 내용
 
-A **FreshMart Grocery Shopping Assistant** that can:
+다음 기능을 갖춘 **FreshMart 식료품 쇼핑 어시스턴트**:
 
-| Capability | Powered By | Description |
+| 기능 | 사용 기술 | 설명 |
 |---|---|---|
-| **Structured data queries** | Genie Space (MCP) | Query customer accounts, products, transactions, stores via natural language to SQL |
-| **Policy document lookup** | Vector Search (MCP) | RAG over store policies — returns, memberships, delivery, recalls, privacy |
-| **Long-term user memory** | Lakebase + Embeddings | Remembers user preferences, dietary restrictions, and past interactions across sessions |
-| **Task & conversation history** | Lakebase + Embeddings | Tracks what the agent helped with and summarizes past conversations |
-| **Code execution** | system.ai Code Interpreter | Runs Python for calculations, data analysis, chart generation |
-| **Streaming chat UI** | React + Vercel AI SDK | Real-time streaming responses with Databricks OAuth authentication |
+| **구조화된 데이터 쿼리** | Genie Space (MCP) | 자연어를 SQL로 변환하여 고객, 상품, 거래, 매장 정보를 조회 |
+| **정책 문서 조회** | Vector Search (MCP) | 매장 정책(반품, 멤버십, 배송, 리콜, 프라이버시)에 대한 RAG |
+| **장기 사용자 메모리** | Lakebase + Embeddings | 세션 간 사용자 선호도, 식이 제한, 과거 상호작용을 기억 |
+| **태스크 & 대화 이력** | Lakebase + Embeddings | Agent가 도운 내역을 추적하고 과거 대화를 요약 |
+| **코드 실행** | system.ai Code Interpreter | 계산, 데이터 분석, 차트 생성을 위한 Python 실행 |
+| **스트리밍 채팅 UI** | React + Vercel AI SDK | Databricks OAuth 인증을 갖춘 실시간 스트리밍 응답 |
 
 ---
 
-## Project Structure
+## 프로젝트 구조
 
 ```
 workshop-qsic/
-├── agent_server/                    # Python agent backend
-│   ├── agent.py                     # Core agent logic (LangGraph + MCP tools)
-│   ├── utils_memory.py              # 7 memory tools (get/save/delete + task/conversation)
-│   ├── utils.py                     # Auth, thread management, streaming helpers
-│   ├── start_server.py              # MLflow AgentServer bootstrap
-│   └── evaluate_agent.py            # Agent evaluation with 9 MLflow scorers
+├── agent_server/                    # Python Agent 백엔드
+│   ├── agent.py                     # 핵심 Agent 로직 (LangGraph + MCP 도구)
+│   ├── utils_memory.py              # 7개 메모리 도구 (get/save/delete + task/conversation)
+│   ├── utils.py                     # 인증, 스레드 관리, 스트리밍 헬퍼
+│   ├── start_server.py              # MLflow AgentServer 부트스트랩
+│   └── evaluate_agent.py            # 9개 MLflow 스코어러로 Agent 평가
 │
-├── e2e-chatbot-app-next/            # Full-stack chat UI
-│   ├── client/                      # React + Vite frontend
-│   ├── server/                      # Express.js backend
-│   ├── packages/                    # Shared libs (auth, db, core, ai-sdk)
-│   └── scripts/                     # DB migration scripts
+├── e2e-chatbot-app-next/            # 풀스택 채팅 UI
+│   ├── client/                      # React + Vite 프론트엔드
+│   ├── server/                      # Express.js 백엔드
+│   ├── packages/                    # 공유 라이브러리 (auth, db, core, ai-sdk)
+│   └── scripts/                     # DB 마이그레이션 스크립트
 │
-├── scripts/                         # Setup & utility scripts
-│   ├── quickstart.py                # Interactive setup wizard
-│   ├── start_app.py                 # Starts both frontend + backend
-│   ├── discover_tools.py            # Discovers available Databricks tools
+├── scripts/                         # 설정 및 유틸리티 스크립트
+│   ├── quickstart.py                # 인터랙티브 설정 마법사
+│   ├── start_app.py                 # 프론트엔드 + 백엔드 동시 시작
+│   ├── discover_tools.py            # 사용 가능한 Databricks 도구 탐색
 │   └── grant_lakebase_permissions.py
 │
-├── .claude/skills/                  # Claude Code skills for AI-assisted development
-├── databricks.yml                   # Databricks Asset Bundle config
-├── app.yaml                         # Databricks App manifest
-├── pyproject.toml                   # Python dependencies (uv)
-├── .env.example                     # Environment variable template
-└── requirements.txt                 # Points to uv for dependency management
+├── .claude/skills/                  # AI 지원 개발을 위한 Claude Code 스킬
+├── databricks.yml                   # Databricks Asset Bundle 설정
+├── app.yaml                         # Databricks App 매니페스트
+├── pyproject.toml                   # Python 의존성 (uv)
+├── .env.example                     # 환경 변수 템플릿
+└── requirements.txt                 # uv를 통한 의존성 관리 안내
 ```
 
 ---
 
-## Technology Stack
+## 기술 스택
 
-| Layer | Technology |
+| 레이어 | 기술 |
 |---|---|
-| **LLM** | Claude Sonnet 4.5 (via Databricks Foundation Model API) |
-| **Agent Framework** | LangGraph (stateful multi-tool orchestration) |
-| **Tool Protocol** | MCP (Model Context Protocol) — Genie, Vector Search, Code Interpreter |
-| **Memory Store** | Lakebase (managed PostgreSQL) with semantic embeddings |
-| **Tracing & Eval** | MLflow 3 (autologging, 9 predefined scorers, conversation simulator) |
-| **Frontend** | React + TypeScript + Vite + Vercel AI SDK |
-| **Backend API** | FastAPI via MLflow AgentServer (OpenAI Responses API compatible) |
-| **Auth** | Databricks OAuth (U2M) + On-Behalf-Of (OBO) user passthrough |
-| **Deployment** | Databricks Apps via Asset Bundles |
-| **Package Manager** | uv (Python), npm workspaces (Node.js) |
+| **LLM** | Claude Sonnet 4.5 (Databricks Foundation Model API 경유) |
+| **Agent 프레임워크** | LangGraph (상태 관리형 멀티 도구 오케스트레이션) |
+| **도구 프로토콜** | MCP (Model Context Protocol) — Genie, Vector Search, Code Interpreter |
+| **메모리 저장소** | Lakebase (관리형 PostgreSQL) + 시맨틱 임베딩 |
+| **트레이싱 & 평가** | MLflow 3 (오토로깅, 9개 사전 정의 스코어러, 대화 시뮬레이터) |
+| **프론트엔드** | React + TypeScript + Vite + Vercel AI SDK |
+| **백엔드 API** | FastAPI (MLflow AgentServer 경유, OpenAI Responses API 호환) |
+| **인증** | Databricks OAuth (U2M) + On-Behalf-Of (OBO) 사용자 패스스루 |
+| **배포** | Databricks Apps (Asset Bundles 경유) |
+| **패키지 매니저** | uv (Python), npm workspaces (Node.js) |
 
 ---
 
-## Prerequisites
+## 사전 요구사항
 
-- **Databricks workspace** with access to:
+- 다음에 접근 가능한 **Databricks 워크스페이스**:
   - Foundation Model API endpoints
   - Genie Spaces
   - Vector Search
   - Lakebase
   - Databricks Apps
-- **Local tools**:
-  - [uv](https://docs.astral.sh/uv/getting-started/installation/) (Python package manager)
+- **로컬 도구**:
+  - [uv](https://docs.astral.sh/uv/getting-started/installation/) (Python 패키지 매니저)
   - [nvm](https://github.com/nvm-sh/nvm) + Node.js 20 LTS
   - [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install)
-- **Optional**: [Claude Code](https://docs.anthropic.com/en/docs/claude-code) for AI-assisted development
+- **선택사항**: AI 지원 개발을 위한 [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
 
 ---
 
-## Getting Started
+## 시작하기
 
-### Option 1: Quick Start (Recommended)
+### 옵션 1: 빠른 시작 (권장)
 
 ```bash
-# Clone the repository
+# 리포지토리 복제
 git clone https://github.com/AnanyaDBJ/databricks-ai-workshops.git
 cd databricks-ai-workshops
 
-# Run the interactive setup wizard
+# 인터랙티브 설정 마법사 실행
 uv run quickstart
 ```
 
-The quickstart script will:
-1. Verify `uv`, `nvm`, and Databricks CLI installations
-2. Configure Databricks OAuth authentication
-3. Create and link an MLflow experiment
-4. Configure Lakebase for memory storage
-5. Generate your `.env` file
-6. Start the agent server and chat app
+quickstart 스크립트가 수행하는 작업:
+1. `uv`, `nvm`, Databricks CLI 설치 확인
+2. Databricks OAuth 인증 구성
+3. MLflow experiment 생성 및 연결
+4. 메모리 저장소를 위한 Lakebase 구성
+5. `.env` 파일 생성
+6. Agent 서버 및 채팅 앱 시작
 
-After setup, start the app anytime with:
+설정 후 언제든 다음 명령으로 앱을 시작할 수 있습니다:
 
 ```bash
 uv run start-app
 ```
 
-The chat UI will be available at **http://localhost:3000** and the API at **http://localhost:8000**.
+채팅 UI는 **http://localhost:3000**, API는 **http://localhost:8000**에서 접근 가능합니다.
 
-### Option 2: Using Claude Code
+### 옵션 2: Claude Code 사용
 
-If you have [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed, the repository includes built-in skills in `.claude/skills/` for AI-assisted development.
+[Claude Code](https://docs.anthropic.com/en/docs/claude-code)가 설치되어 있다면, 리포지토리에 `.claude/skills/`에 AI 지원 개발용 내장 스킬이 포함되어 있습니다.
 
-#### Prerequisites
+#### 사전 준비
 
-Before using Claude Code, create the following resources manually in your Databricks workspace:
+Claude Code를 사용하기 전에 Databricks 워크스페이스에서 다음 리소스를 수동으로 생성하세요:
 
-1. **Databricks CLI profile** — Run `databricks auth login` to configure
-2. **MLflow Experiment** — Create via UI or CLI
-3. **Genie Space** — Create and note the Space ID
-4. **Vector Search Index** — Create and note the full name (`catalog.schema.index_name`)
-5. **Prompt Registry** — Register your system prompt (`catalog.schema.prompt_name`)
-6. **Lakebase Autoscaling Instance** — Create a project and branch
+1. **Databricks CLI 프로필** — `databricks auth login` 실행하여 구성
+2. **MLflow Experiment** — UI 또는 CLI로 생성
+3. **Genie Space** — 생성 후 Space ID를 기록
+4. **Vector Search Index** — 생성 후 전체 이름을 기록 (`catalog.schema.index_name`)
+5. **Prompt Registry** — 시스템 프롬프트 등록 (`catalog.schema.prompt_name`)
+6. **Lakebase Autoscaling Instance** — 프로젝트와 브랜치 생성
 
-#### Local Development
+#### 로컬 개발
 
 ```bash
-# Start Claude Code in the project directory
+# 프로젝트 디렉터리에서 Claude Code 시작
 cd databricks-ai-workshops/advanced
 claude
 ```
 
-Then use this prompt (replace placeholders with your actual values):
+다음 프롬프트를 사용하세요 (플레이스홀더를 실제 값으로 교체):
 
 ```
 Set up and run the agent app locally. I have already created the following
@@ -170,11 +170,11 @@ Steps:
 3. Smoke test the agent with a curl POST to /invocations
 ```
 
-The chat UI will be available at **http://localhost:3000** and the API at **http://localhost:8000**.
+채팅 UI는 **http://localhost:3000**, API는 **http://localhost:8000**에서 접근 가능합니다.
 
-#### Deploy to Databricks Apps
+#### Databricks Apps로 배포
 
-Once you've verified the app works locally, use this prompt to deploy:
+로컬에서 앱이 정상 작동하는 것을 확인한 후, 다음 프롬프트를 사용하여 배포하세요:
 
 ```
 Deploy the agent app to Databricks Apps. I have the following resources:
@@ -196,45 +196,45 @@ Steps:
 4. Verify the app is running and share the app URL
 ```
 
-### Option 3: Manual Setup
+### 옵션 3: 수동 설정
 
-1. **Install dependencies**
+1. **의존성 설치**
 
    ```bash
    # Python
    uv sync
 
-   # Node.js (for chat UI)
+   # Node.js (채팅 UI용)
    nvm use 20
    cd e2e-chatbot-app-next && npm install && cd ..
    ```
 
-2. **Authenticate with Databricks**
+2. **Databricks 인증**
 
    ```bash
    databricks auth login
    ```
 
-   Set your profile in `.env`:
+   `.env`에 프로필 설정:
    ```
    DATABRICKS_CONFIG_PROFILE=DEFAULT
    ```
 
-3. **Create an MLflow experiment**
+3. **MLflow experiment 생성**
 
    ```bash
    DATABRICKS_USERNAME=$(databricks current-user me | jq -r .userName)
    databricks experiments create-experiment /Users/$DATABRICKS_USERNAME/agents-on-apps
    ```
 
-4. **Configure environment variables**
+4. **환경 변수 구성**
 
    ```bash
    cp .env.example .env
-   # Edit .env with your experiment ID, Lakebase instance, Genie space ID, Vector Search index
+   # .env를 편집하여 experiment ID, Lakebase 인스턴스, Genie space ID, Vector Search index 입력
    ```
 
-5. **Start the application**
+5. **애플리케이션 시작**
 
    ```bash
    uv run start-app
@@ -242,73 +242,73 @@ Steps:
 
 ---
 
-## Workshop Modules
+## 워크샵 모듈
 
-### Module 1: Understanding the Agent Architecture
+### 모듈 1: Agent 아키텍처 이해하기
 
-Explore how the agent is built:
-- **`agent_server/agent.py`** — The core agent with system prompt, MCP tool initialization, and LangGraph orchestration
-- **`agent_server/utils_memory.py`** — Seven memory tools for persistent user preferences and conversation history
-- **`agent_server/utils.py`** — Authentication helpers, thread management, streaming utilities
+Agent가 어떻게 구축되었는지 살펴봅니다:
+- **`agent_server/agent.py`** — 시스템 프롬프트, MCP 도구 초기화, LangGraph 오케스트레이션이 포함된 핵심 Agent
+- **`agent_server/utils_memory.py`** — 영구 사용자 선호도 및 대화 이력을 위한 7개 메모리 도구
+- **`agent_server/utils.py`** — 인증 헬퍼, 스레드 관리, 스트리밍 유틸리티
 
-### Module 2: Working with MCP Tools
+### 모듈 2: MCP 도구 활용하기
 
-The agent connects to three MCP (Model Context Protocol) servers:
+Agent는 3개의 MCP (Model Context Protocol) 서버에 연결됩니다:
 
-| MCP Server | Purpose | Endpoint |
+| MCP 서버 | 용도 | Endpoint |
 |---|---|---|
-| `system-ai` | Code Interpreter (Python execution) | `/api/2.0/mcp/functions/system/ai` |
-| `retail-grocery-genie` | Natural language to SQL queries | `/api/2.0/mcp/genie/{GENIE_SPACE_ID}` |
-| `retail-policy-docs` | RAG over policy documents | `/api/2.0/mcp/vector-search/{INDEX}` |
+| `system-ai` | Code Interpreter (Python 실행) | `/api/2.0/mcp/functions/system/ai` |
+| `retail-grocery-genie` | 자연어를 SQL 쿼리로 변환 | `/api/2.0/mcp/genie/{GENIE_SPACE_ID}` |
+| `retail-policy-docs` | 정책 문서에 대한 RAG | `/api/2.0/mcp/vector-search/{INDEX}` |
 
-### Module 3: Long-Term Memory with Lakebase
+### 모듈 3: Lakebase를 활용한 장기 메모리
 
-The memory system uses Lakebase (PostgreSQL) with semantic embeddings:
+메모리 시스템은 시맨틱 임베딩과 함께 Lakebase (PostgreSQL)를 사용합니다:
 
-| Tool | Function | Use Case |
+| 도구 | 함수 | 사용 사례 |
 |---|---|---|
-| `get_user_memory` | Semantic search on user memories | "What are my dietary preferences?" |
-| `save_user_memory` | Persist user info | User says "I'm vegetarian" |
-| `delete_user_memory` | Remove specific memories | "Forget my address" |
-| `save_task_summary` | Record completed tasks (silent) | After answering a product question |
-| `search_task_history` | Query past tasks | "What did you help me with last time?" |
-| `save_conversation_summary` | Record conversation end-state (silent) | When user says goodbye |
-| `search_past_conversations` | Find previous interactions | "What have we talked about?" |
+| `get_user_memory` | 사용자 메모리에 대한 시맨틱 검색 | "내 식이 선호도가 뭐였지?" |
+| `save_user_memory` | 사용자 정보 저장 | 사용자가 "나는 채식주의자야"라고 말할 때 |
+| `delete_user_memory` | 특정 메모리 삭제 | "내 주소 지워줘" |
+| `save_task_summary` | 완료된 태스크 기록 (자동) | 상품 질문에 답변한 후 |
+| `search_task_history` | 과거 태스크 조회 | "지난번에 뭘 도와줬었지?" |
+| `save_conversation_summary` | 대화 종료 상태 기록 (자동) | 사용자가 인사할 때 |
+| `search_past_conversations` | 이전 상호작용 검색 | "우리가 어떤 얘기를 했었지?" |
 
-### Module 4: Evaluating the Agent
+### 모듈 4: Agent 평가하기
 
-Run the evaluation suite with 9 MLflow scorers:
+9개 MLflow 스코어러로 평가 스위트를 실행합니다:
 
 ```bash
 uv run agent-evaluate
 ```
 
-**Scorers**: Completeness, ConversationalSafety, ConversationCompleteness, Fluency, KnowledgeRetention, RelevanceToQuery, Safety, ToolCallCorrectness, UserFrustration
+**스코어러**: Completeness, ConversationalSafety, ConversationCompleteness, Fluency, KnowledgeRetention, RelevanceToQuery, Safety, ToolCallCorrectness, UserFrustration
 
-### Module 5: Deploying to Databricks Apps
+### 모듈 5: Databricks Apps로 배포하기
 
 ```bash
-# Create the app
+# 앱 생성
 databricks apps create retail-grocery-ltm-memory
 
-# Sync code to workspace
+# 워크스페이스에 코드 동기화
 DATABRICKS_USERNAME=$(databricks current-user me | jq -r .userName)
 databricks sync . "/Users/$DATABRICKS_USERNAME/retail-grocery-ltm-memory"
 
-# Deploy
+# 배포
 databricks apps deploy retail-grocery-ltm-memory \
   --source-code-path /Workspace/Users/$DATABRICKS_USERNAME/retail-grocery-ltm-memory
 ```
 
-See [Deploying to Databricks Apps](#deploying-to-databricks-apps-1) for full instructions including Lakebase permissions.
+전체 안내(Lakebase 권한 포함)는 [Databricks Apps로 배포하기](#databricks-apps로-배포하기-1)를 참조하세요.
 
 ---
 
-## API Reference
+## API 참조
 
-The agent implements the [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) interface via MLflow's ResponsesAgent.
+Agent는 MLflow의 ResponsesAgent를 통해 [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) 인터페이스를 구현합니다.
 
-### Streaming Request
+### 스트리밍 요청
 
 ```bash
 curl -X POST http://localhost:8000/invocations \
@@ -316,7 +316,7 @@ curl -X POST http://localhost:8000/invocations \
   -d '{"input": [{"role": "user", "content": "What organic produce do you have?"}], "stream": true}'
 ```
 
-### Non-Streaming Request
+### 비스트리밍 요청
 
 ```bash
 curl -X POST http://localhost:8000/invocations \
@@ -324,7 +324,7 @@ curl -X POST http://localhost:8000/invocations \
   -d '{"input": [{"role": "user", "content": "What are your return policies?"}]}'
 ```
 
-### Request with User Context (enables memory)
+### 사용자 컨텍스트 포함 요청 (메모리 활성화)
 
 ```bash
 curl -X POST http://localhost:8000/invocations \
@@ -337,19 +337,19 @@ curl -X POST http://localhost:8000/invocations \
 
 ---
 
-## Modifying Your Agent
+## Agent 수정하기
 
-### Change the LLM
+### LLM 변경
 
-Edit `LLM_ENDPOINT_NAME` in `agent_server/agent.py`:
+`agent_server/agent.py`에서 `LLM_ENDPOINT_NAME`을 수정합니다:
 
 ```python
-LLM_ENDPOINT_NAME = "databricks-claude-sonnet-4-5"  # or any Foundation Model API endpoint
+LLM_ENDPOINT_NAME = "databricks-claude-sonnet-4-5"  # 또는 다른 Foundation Model API endpoint
 ```
 
-### Add New MCP Tools
+### 새로운 MCP 도구 추가
 
-Add entries to the `init_mcp_client()` function in `agent_server/agent.py`:
+`agent_server/agent.py`의 `init_mcp_client()` 함수에 항목을 추가합니다:
 
 ```python
 DatabricksMCPServer(
@@ -359,11 +359,11 @@ DatabricksMCPServer(
 )
 ```
 
-### Customize the System Prompt
+### 시스템 프롬프트 커스터마이즈
 
-Edit the `SYSTEM_PROMPT` variable in `agent_server/agent.py` to change the agent's personality, capabilities, and guidelines.
+`agent_server/agent.py`의 `SYSTEM_PROMPT` 변수를 편집하여 Agent의 성격, 기능, 가이드라인을 변경합니다.
 
-### Add Python Dependencies
+### Python 의존성 추가
 
 ```bash
 uv add <package_name>
@@ -371,25 +371,25 @@ uv add <package_name>
 
 ---
 
-## Deploying to Databricks Apps
+## Databricks Apps로 배포하기
 
-1. **Create the app**:
+1. **앱 생성**:
    ```bash
    databricks apps create retail-grocery-ltm-memory
    ```
 
-2. **Add resources** via the Databricks UI (App > Edit > App Resources):
+2. Databricks UI를 통해 **리소스 추가** (App > Edit > App Resources):
    - MLflow Experiment (CAN_MANAGE)
    - Genie Space (CAN_RUN)
    - Lakebase Instance (CAN_CONNECT_AND_CREATE)
    - Vector Search Index (SELECT)
 
-3. **Grant Lakebase permissions** to the app's service principal:
+3. 앱의 서비스 프린시팔에 **Lakebase 권한 부여**:
    ```bash
    uv run python scripts/grant_lakebase_permissions.py
    ```
 
-4. **Sync and deploy**:
+4. **동기화 및 배포**:
    ```bash
    DATABRICKS_USERNAME=$(databricks current-user me | jq -r .userName)
    databricks sync . "/Users/$DATABRICKS_USERNAME/retail-grocery-ltm-memory"
@@ -397,9 +397,9 @@ uv add <package_name>
      --source-code-path /Workspace/Users/$DATABRICKS_USERNAME/retail-grocery-ltm-memory
    ```
 
-5. **Query the deployed agent** (requires OAuth token):
+5. **배포된 Agent 쿼리** (OAuth 토큰 필요):
    ```bash
-   databricks auth token  # copy the token
+   databricks auth token  # 토큰 복사
    curl -X POST <app-url>.databricksapps.com/invocations \
      -H "Authorization: Bearer <oauth-token>" \
      -H "Content-Type: application/json" \
@@ -408,36 +408,36 @@ uv add <package_name>
 
 ---
 
-## Troubleshooting
+## 문제 해결
 
-| Issue | Solution |
+| 문제 | 해결 방법 |
 |---|---|
-| `Lakebase configuration is required` | Set `LAKEBASE_AUTOSCALING_PROJECT` + `LAKEBASE_AUTOSCALING_BRANCH` (or `LAKEBASE_INSTANCE_NAME` for provisioned) in `.env` |
-| `302 redirect when querying deployed agent` | Use OAuth token, not PAT. Run `databricks auth token` |
-| `Permission denied on Lakebase` | Run `uv run python scripts/grant_lakebase_permissions.py` |
-| `Streaming 200 OK but error in stream` | Expected — 200 confirms stream setup; check the error content |
-| `GENIE_SPACE_ID not set` | Set in `.env` or pass via `uv run quickstart` |
-| `nvm: command not found` | Install nvm: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh \| bash` |
+| `Lakebase configuration is required` | `.env`에 `LAKEBASE_AUTOSCALING_PROJECT` + `LAKEBASE_AUTOSCALING_BRANCH` (또는 프로비저닝 방식의 경우 `LAKEBASE_INSTANCE_NAME`) 설정 |
+| 배포된 Agent 쿼리 시 `302 redirect` | PAT가 아닌 OAuth 토큰을 사용하세요. `databricks auth token` 실행 |
+| `Permission denied on Lakebase` | `uv run python scripts/grant_lakebase_permissions.py` 실행 |
+| `Streaming 200 OK but error in stream` | 정상 — 200은 스트림 설정 확인이며 오류 내용을 확인하세요 |
+| `GENIE_SPACE_ID not set` | `.env`에 설정하거나 `uv run quickstart`를 통해 전달 |
+| `nvm: command not found` | nvm 설치: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh \| bash` |
 
 ---
 
 ## FAQ
 
-**Q: Can I use a different LLM?**
-Yes. Change `LLM_ENDPOINT_NAME` in `agent_server/agent.py` to any Foundation Model API endpoint (e.g., `databricks-meta-llama-3-3-70b-instruct`).
+**Q: 다른 LLM을 사용할 수 있나요?**
+네. `agent_server/agent.py`에서 `LLM_ENDPOINT_NAME`을 원하는 Foundation Model API endpoint로 변경하세요 (예: `databricks-meta-llama-3-3-70b-instruct`).
 
-**Q: Can I add my own tools?**
-Yes. Add UC Functions, Genie Spaces, Vector Search Indexes, or custom MCP servers. See the [Agent Framework Tools docs](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-tool).
+**Q: 나만의 도구를 추가할 수 있나요?**
+네. UC Functions, Genie Spaces, Vector Search Indexes, 또는 커스텀 MCP 서버를 추가할 수 있습니다. [Agent Framework Tools 문서](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-tool)를 참조하세요.
 
-**Q: How does On-Behalf-Of (OBO) auth work?**
-Use `get_user_workspace_client()` from `agent_server.utils` to authenticate as the requesting user instead of the app service principal. See [OBO docs](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth).
+**Q: On-Behalf-Of (OBO) 인증은 어떻게 작동하나요?**
+`agent_server.utils`의 `get_user_workspace_client()`를 사용하여 앱 서비스 프린시팔 대신 요청 사용자로 인증합니다. [OBO 문서](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth)를 참조하세요.
 
-**Q: How do I add custom tracing?**
-MLflow autologging captures LLM calls automatically. Add custom spans with `@mlflow.trace` or the MLflow tracing API. See [MLflow tracing docs](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/app-instrumentation/).
+**Q: 커스텀 트레이싱을 어떻게 추가하나요?**
+MLflow 오토로깅이 LLM 호출을 자동으로 캡처합니다. `@mlflow.trace` 또는 MLflow tracing API로 커스텀 span을 추가하세요. [MLflow tracing 문서](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/app-instrumentation/)를 참조하세요.
 
 ---
 
-## Resources
+## 참고 자료
 
 - [Databricks Agent Framework](https://docs.databricks.com/aws/en/generative-ai/agent-framework/)
 - [MLflow ResponsesAgent](https://mlflow.org/docs/latest/genai/flavors/responses-agent-intro/)

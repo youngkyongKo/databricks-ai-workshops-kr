@@ -1,21 +1,21 @@
-# Synthetic Data Generation for Workshop
+# 워크샵용 합성 데이터 생성
 
-This folder contains scripts and source documents to generate all the data required for the QSIC workshop. It produces two types of data in Unity Catalog:
+이 폴더에는 워크샵에 필요한 모든 데이터를 생성하는 스크립트와 소스 문서가 포함되어 있습니다. Unity Catalog에 두 가지 유형의 데이터를 생성합니다:
 
-1. **Structured retail data** — synthetic customers, products, stores, transactions, and payments
-2. **Chunked policy documents** — markdown policy docs split into overlapping text chunks for vector search
+1. **구조화된 소매 데이터** — 합성 고객, 상품, 매장, 거래, 결제 정보
+2. **청크 분할된 정책 문서** — Vector Search를 위해 오버래핑 텍스트 청크로 분할된 마크다운 정책 문서
 
-## Folder Structure
+## 폴더 구조
 
 ```
 data/
 ├── README.md
-├── create_structured_data.py     # PySpark script — generates structured tables (run on cluster or locally)
-├── create_chunked_docs.py        # PySpark script — chunks policy docs (requires UC Volumes access)
-├── execute_sql.py                # Local script — generates structured tables via SQL REST API
-├── execute_chunking.py           # Local script — chunks policy docs via SQL REST API
-├── run_sql_generation.py         # Local script — generates structured tables via Databricks CLI
-└── policy_docs/                  # Source markdown policy documents (7 files)
+├── create_structured_data.py     # PySpark 스크립트 — 구조화된 테이블 생성 (클러스터 또는 로컬에서 실행)
+├── create_chunked_docs.py        # PySpark 스크립트 — 정책 문서 청크 분할 (UC Volumes 접근 필요)
+├── execute_sql.py                # 로컬 스크립트 — SQL REST API로 구조화된 테이블 생성
+├── execute_chunking.py           # 로컬 스크립트 — SQL REST API로 정책 문서 청크 분할
+├── run_sql_generation.py         # 로컬 스크립트 — Databricks CLI로 구조화된 테이블 생성
+└── policy_docs/                  # 소스 마크다운 정책 문서 (7개 파일)
     ├── customer_service_guidelines.md
     ├── delivery_pickup_procedures.md
     ├── membership_loyalty_program.md
@@ -25,95 +25,95 @@ data/
     └── store_operating_procedures.md
 ```
 
-## Scripts Overview
+## 스크립트 개요
 
-There are **two tasks**, each with multiple execution variants:
+**두 가지 작업**이 있으며, 각각 여러 실행 방식을 제공합니다:
 
-### Task 1: Generate Structured Retail Data
+### 작업 1: 구조화된 소매 데이터 생성
 
-Creates 6 tables: `customers` (200 rows), `products` (~500), `stores` (10), `transactions` (2000), `transaction_items` (~8000+), `payment_history` (400).
+6개 테이블 생성: `customers` (200행), `products` (~500), `stores` (10), `transactions` (2000), `transaction_items` (~8000+), `payment_history` (400).
 
-| Script | Runs On | Method |
+| 스크립트 | 실행 환경 | 방식 |
 |--------|---------|--------|
-| `create_structured_data.py` | Databricks cluster or local with PySpark | PySpark DataFrames |
-| `execute_sql.py` | Local machine | SQL via REST API (`urllib`) |
-| `run_sql_generation.py` | Local machine | SQL via `databricks api` CLI |
+| `create_structured_data.py` | Databricks 클러스터 또는 PySpark가 설치된 로컬 | PySpark DataFrames |
+| `execute_sql.py` | 로컬 머신 | SQL via REST API (`urllib`) |
+| `run_sql_generation.py` | 로컬 머신 | SQL via `databricks api` CLI |
 
-### Task 2: Chunk Policy Documents for Vector Search
+### 작업 2: Vector Search를 위한 정책 문서 청크 분할
 
-Reads the 7 markdown files from `policy_docs/`, splits them into overlapping chunks (1000 chars, 200 overlap), and writes to a `policy_docs_chunked` table.
+`policy_docs/`에서 7개 마크다운 파일을 읽어 오버래핑 청크(1000자, 200 오버랩)로 분할한 후 `policy_docs_chunked` 테이블에 저장합니다.
 
-| Script | Runs On | Method |
+| 스크립트 | 실행 환경 | 방식 |
 |--------|---------|--------|
-| `create_chunked_docs.py` | Databricks cluster or local with PySpark | PySpark + UC Volumes |
-| `execute_chunking.py` | Local machine | SQL via REST API (`urllib`) |
+| `create_chunked_docs.py` | Databricks 클러스터 또는 PySpark가 설치된 로컬 | PySpark + UC Volumes |
+| `execute_chunking.py` | 로컬 머신 | SQL via REST API (`urllib`) |
 
-## TODO: What to Change for a New Workspace
+## TODO: 새 워크스페이스 적용 시 변경사항
 
-### Required Changes (all 5 scripts)
+### 필수 변경 (전체 5개 스크립트)
 
-Update these two constants at the top of **every** script:
+**모든** 스크립트 상단의 두 상수를 업데이트하세요:
 
-| Constant | Current Value | Update To |
+| 상수 | 현재 값 | 변경할 값 |
 |----------|---------------|-----------|
-| `CATALOG` | `"qsic_workshop_prep_catalog"` | Your Unity Catalog name |
-| `SCHEMA` | `"retail_agent"` | Your target schema name |
+| `CATALOG` | `"qsic_workshop_prep_catalog"` | 사용할 Unity Catalog 이름 |
+| `SCHEMA` | `"retail_agent"` | 대상 스키마 이름 |
 
-Files to update:
-- [ ] `create_structured_data.py` — lines with `CATALOG` and `SCHEMA`
-- [ ] `create_chunked_docs.py` — lines with `CATALOG` and `SCHEMA`
-- [ ] `execute_sql.py` — lines with `CATALOG` and `SCHEMA`
-- [ ] `execute_chunking.py` — lines with `CATALOG` and `SCHEMA`
-- [ ] `run_sql_generation.py` — lines with `CATALOG` and `SCHEMA`
+업데이트할 파일:
+- [ ] `create_structured_data.py` — `CATALOG`과 `SCHEMA`가 있는 줄
+- [ ] `create_chunked_docs.py` — `CATALOG`과 `SCHEMA`가 있는 줄
+- [ ] `execute_sql.py` — `CATALOG`과 `SCHEMA`가 있는 줄
+- [ ] `execute_chunking.py` — `CATALOG`과 `SCHEMA`가 있는 줄
+- [ ] `run_sql_generation.py` — `CATALOG`과 `SCHEMA`가 있는 줄
 
-### Prerequisites for the New Workspace
+### 새 워크스페이스 사전 요구사항
 
-- [ ] Create the target catalog and schema in Unity Catalog
-- [ ] For PySpark scripts: run on a Databricks cluster (e.g. via `databricks jobs submit`) or locally with PySpark + UC connectivity
-- [ ] For `create_chunked_docs.py`: create a UC Volume and upload `policy_docs/*.md` files:
+- [ ] Unity Catalog에서 대상 카탈로그와 스키마 생성
+- [ ] PySpark 스크립트용: Databricks 클러스터에서 실행 (예: `databricks jobs submit`) 또는 PySpark + UC 연결이 가능한 로컬 환경
+- [ ] `create_chunked_docs.py`용: UC Volume을 생성하고 `policy_docs/*.md` 파일을 업로드:
   ```bash
   databricks fs cp ./policy_docs/ dbfs:/Volumes/<CATALOG>/<SCHEMA>/policy_docs/ --recursive --profile <profile>
   ```
-- [ ] For local scripts: ensure the `databricks` CLI is installed and configured with a profile
-- [ ] For local scripts: have a SQL warehouse running and note its warehouse ID
+- [ ] 로컬 스크립트용: `databricks` CLI가 설치되고 프로필이 구성되어 있어야 함
+- [ ] 로컬 스크립트용: SQL warehouse가 실행 중이어야 하며 warehouse ID를 확인
 
-### Runtime Arguments (local scripts only)
+### 실행 인자 (로컬 스크립트만 해당)
 
-The local scripts accept CLI arguments — no hardcoded workspace URLs:
+로컬 스크립트는 CLI 인자를 사용합니다 — 하드코딩된 워크스페이스 URL이 없습니다:
 
 ```bash
-# Structured data generation
+# 구조화된 데이터 생성
 python execute_sql.py --profile <PROFILE> --warehouse-id <WAREHOUSE_ID>
 python run_sql_generation.py --profile <PROFILE> --warehouse-id <WAREHOUSE_ID>
 
-# Document chunking
+# 문서 청크 분할
 python execute_chunking.py --profile <PROFILE> --warehouse-id <WAREHOUSE_ID>
 ```
 
-### Post-Data-Generation: Genie Space Setup
+### 데이터 생성 후: Genie Space 설정
 
-Once the structured retail tables are created, set up a Genie space so business users can query the data using natural language.
+구조화된 소매 테이블이 생성된 후, 비즈니스 사용자가 자연어로 데이터를 조회할 수 있도록 Genie Space를 설정합니다.
 
-- [ ] **Create a Genie space** via the REST API (`POST /api/2.0/genie/spaces`) or the Databricks UI
-  - Title: e.g. `"QSIC Retail Agent"`
-  - Description: describe the retail dataset for Genie's context
-  - Table identifiers: add all 6 structured tables (`customers`, `products`, `stores`, `transactions`, `transaction_items`, `payment_history`)
-  - Warehouse ID: a Pro or Serverless SQL warehouse
-- [ ] **Write a setup script** (`create_genie_space.py`) that automates the above via the REST API
-- [ ] Verify Genie can answer natural language queries against the retail tables
+- [ ] REST API (`POST /api/2.0/genie/spaces`) 또는 Databricks UI를 통해 **Genie Space 생성**
+  - Title: 예시 `"QSIC Retail Agent"`
+  - Description: Genie 컨텍스트를 위한 소매 데이터셋 설명
+  - Table identifiers: 6개 구조화된 테이블 모두 추가 (`customers`, `products`, `stores`, `transactions`, `transaction_items`, `payment_history`)
+  - Warehouse ID: Pro 또는 Serverless SQL warehouse
+- [ ] 위 작업을 REST API로 자동화하는 **설정 스크립트 작성** (`create_genie_space.py`)
+- [ ] Genie가 소매 테이블에 대한 자연어 쿼리에 응답하는지 확인
 
-### Post-Chunking: Vector Search Setup
+### 청크 분할 후: Vector Search 설정
 
-Once the `policy_docs_chunked` table is populated, create a Vector Search endpoint and index for semantic retrieval.
+`policy_docs_chunked` 테이블이 채워진 후, 시맨틱 검색을 위한 Vector Search endpoint와 index를 생성합니다.
 
-- [ ] **Create a Vector Search endpoint** using the Python SDK:
+- [ ] Python SDK를 사용하여 **Vector Search endpoint 생성**:
   ```python
   from databricks.vector_search.client import VectorSearchClient
   client = VectorSearchClient()
   client.create_endpoint(name="<ENDPOINT_NAME>", endpoint_type="STANDARD")
   ```
-- [ ] **Wait for the endpoint** to reach `READY` state (can take several minutes)
-- [ ] **Create a Delta Sync index** on the chunked policy table:
+- [ ] Endpoint가 `READY` 상태가 될 때까지 **대기** (수 분 소요 가능)
+- [ ] 청크 분할된 정책 테이블에 **Delta Sync index 생성**:
   ```python
   client.create_delta_sync_index(
       endpoint_name="<ENDPOINT_NAME>",
@@ -125,13 +125,13 @@ Once the `policy_docs_chunked` table is populated, create a Vector Search endpoi
       embedding_model_endpoint_name="databricks-gte-large-en",
   )
   ```
-- [ ] **Write a setup script** (`create_vector_search.py`) that automates endpoint + index creation
-- [ ] **Sync the index** and verify similarity search returns relevant policy chunks
+- [ ] Endpoint + index 생성을 자동화하는 **설정 스크립트 작성** (`create_vector_search.py`)
+- [ ] **인덱스 동기화** 후 유사도 검색이 관련 정책 청크를 반환하는지 확인
 
-### Other Considerations
+### 기타 고려사항
 
-- [ ] Verify the Databricks CLI profile points to the correct workspace host
-- [ ] Ensure the service principal or user has `CREATE TABLE` and `WRITE` permissions on the target schema
-- [ ] If changing the chunking parameters (size/overlap), update both `create_chunked_docs.py` and `execute_chunking.py` to keep them in sync
-- [ ] All scripts use `random.seed(42)` for reproducibility — data will be identical across runs
-- [ ] Ensure the workspace has a Foundation Model API endpoint (e.g. `databricks-gte-large-en`) available for embedding generation
+- [ ] Databricks CLI 프로필이 올바른 워크스페이스 호스트를 가리키는지 확인
+- [ ] 서비스 프린시팔 또는 사용자가 대상 스키마에 대해 `CREATE TABLE` 및 `WRITE` 권한을 가지고 있는지 확인
+- [ ] 청킹 파라미터(크기/오버랩)를 변경하는 경우, `create_chunked_docs.py`와 `execute_chunking.py`를 동일하게 업데이트
+- [ ] 모든 스크립트에서 `random.seed(42)`를 사용하여 재현성 보장 — 매 실행 시 동일한 데이터 생성
+- [ ] 워크스페이스에 임베딩 생성을 위한 Foundation Model API endpoint (예: `databricks-gte-large-en`)가 사용 가능한지 확인

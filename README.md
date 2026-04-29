@@ -1,40 +1,40 @@
-# Build Production Scale Governed AI Agent in Databricks 
+# Databricks에서 프로덕션 수준의 거버넌스를 갖춘 AI Agent 구축하기
 
-> ** A practical guide to build Production-ready AI application and not toy demos that work well on your computer.** Start building governed, production-ready AI agents on Databricks, from zero to deployed, with everything in between.
+> **로컬에서만 잘 돌아가는 토이 데모가 아닌, 프로덕션 수준의 AI 애플리케이션을 구축하는 실전 가이드.** 제로부터 배포까지, 거버넌스를 갖춘 프로덕션 레디 AI Agent를 Databricks 위에서 구축하세요.
 
-This workshop series takes you all the way to **production** — with evaluation, governance, human-in-the-loop feedback, and monitoring baked in from day one.
+이 워크샵 시리즈는 **프로덕션**까지의 전 과정을 다룹니다 — 평가, 거버넌스, Human-in-the-Loop 피드백, 모니터링을 처음부터 내장합니다.
 
-Three levels. One mission: **make you define smareter and practical AI agents ( On Databricks). **
+세 가지 수준. 하나의 목표: **더 스마트하고 실용적인 AI Agent 구축 (On Databricks).**
 
-## Choose Your Path
+## 나에게 맞는 경로 선택하기
 
-| Level | You'll Go From... | ...To |
-|-------|-------------------|-------|
-| **Simple** | "How to build a bespoke agent for my business application.?" | Deploying governed agents with Databricks managed services at enterprise scale |
-| **Medium** | "I want to build a customised agent with memory ?" | Architecting agentic systems that mix managed + custom components |
-| **[Advanced](./advanced/)** | "I want full control and create an advanced agentic memory application." | Production-grade AI with LangGraph, MCP tools, and persistent memory via Lakebase |
+| 수준 | 시작점 | 도달점 |
+|-------|--------|--------|
+| **Simple** | "비즈니스 애플리케이션에 맞는 Agent를 어떻게 만들지?" | Databricks 관리형 서비스로 거버넌스를 갖춘 Agent를 엔터프라이즈 규모로 배포 |
+| **Medium** | "메모리가 있는 커스텀 Agent를 만들고 싶다" | 관리형 + 커스텀 컴포넌트를 혼합한 에이전틱 시스템 아키텍처 설계 |
+| **[Advanced](./advanced/)** | "완전한 제어권을 갖고 고급 에이전틱 메모리 애플리케이션을 만들고 싶다" | LangGraph, MCP 도구, Lakebase 영구 메모리를 활용한 프로덕션급 AI |
 
-Pick the level that matches where you are. Each one is fully self-contained — just clone and go.
+자신의 수준에 맞는 경로를 선택하세요. 각 수준은 완전히 독립적으로 구성되어 있어 바로 시작할 수 있습니다.
 
-## The Agent Lifecycle (What You'll Actually Learn)
+## Agent 라이프사이클 (실제로 배우게 될 내용)
 
-Every level follows the same end-to-end lifecycle. The depth increases, but the blueprint stays the same:
+모든 수준은 동일한 엔드투엔드 라이프사이클을 따릅니다. 깊이는 달라지지만 전체 구조는 동일합니다:
 
 ```
-  LLMs for Enterprise AI
+  엔터프라이즈 AI를 위한 LLM
         |
-  Build Agents  ------>  Evaluate & Iterate
+  Agent 구축  ------>  평가 & 반복 개선
         |                       |
   Human-in-the-Loop  <----------+
         |
-  Governance & Monitoring
+  거버넌스 & 모니터링
         |
-  AgentOps (Dev --> Production)
+  AgentOps (개발 --> 프로덕션)
 ```
 
-This isn't just "call an API and hope for the best." You'll learn to build agents that are **tested, governed, observable, and continuously improving.**
+이것은 단순히 "API 호출 후 결과를 기대하는" 수준이 아닙니다. **테스트되고, 거버넌스가 적용되고, 관측 가능하며, 지속적으로 개선되는** Agent를 구축하는 방법을 배웁니다.
 
-## Quick Start
+## 빠른 시작
 
 ```bash
 git clone https://github.com/AnanyaDBJ/databricks-ai-workshops.git
@@ -42,17 +42,17 @@ cd databricks-ai-workshops
 ```
 
 ```
-simple/        # New to Databricks AI? Start here.
-medium/        # Ready to go beyond managed services.
-advanced/      # Full custom stack. No training wheels.
+simple/        # Databricks AI가 처음이라면 여기서 시작하세요.
+medium/        # 관리형 서비스를 넘어서고 싶다면.
+advanced/      # 완전한 커스텀 스택. 보조 장치 없이.
 ```
 
-> **Coding agent friendly** — every level ships with Claude Code skills and context files. But don't just vibe-code your way through it. Learn the concepts, *then* build. The agents you create are only as good as your understanding of what's under the hood.
+> **코딩 에이전트 친화적** — 모든 수준에 Claude Code 스킬과 컨텍스트 파일이 포함되어 있습니다. 하지만 단순히 바이브 코딩으로 넘어가지 마세요. 개념을 먼저 이해하고, *그 다음에* 구축하세요. 여러분이 만드는 Agent는 내부 작동 원리에 대한 이해만큼만 좋아집니다.
 
-## Why This Exists
+## 이 워크샵이 존재하는 이유
 
-There are plenty of "hello world" agent demos out there. What's missing is the **hard part** — evaluation, governance, monitoring, and the operational rigor that separates a prototype from a product.
+"Hello World" 수준의 Agent 데모는 이미 많이 있습니다. 부족한 것은 **어려운 부분** — 평가, 거버넌스, 모니터링, 그리고 프로토타입과 프로덕트를 구분하는 운영 엄격성입니다.
 
-By the end of any level, you'll know how to take an agent from idea to production on Databricks. These patterns are framework-agnostic and future-proof — the tools may change, but the fundamentals won't.
+어떤 수준을 완료하든, Databricks에서 Agent를 아이디어에서 프로덕션까지 가져가는 방법을 알게 될 것입니다. 이 패턴들은 프레임워크에 독립적이고 미래에도 유효합니다 — 도구는 바뀔 수 있지만 기본 원칙은 변하지 않습니다.
 
-**The difference between a basic agent and an extraordinary one is how you architect it. Let's build.**
+**기본적인 Agent와 탁월한 Agent의 차이는 아키텍처에 있습니다. 함께 구축해 봅시다.**
